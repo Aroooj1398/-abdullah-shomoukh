@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تجربة دعوة عبدالله وشموخ</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial;background:#f7f3eb;margin:0;color:#4b4037}
+.wrap{max-width:520px;margin:auto;padding:28px 18px}
+.card{background:#fff;border-radius:24px;padding:28px;box-shadow:0 8px 30px #0001;text-align:center}
+h1{font-size:28px;margin:5px 0 12px}
+.name{font-size:30px;font-weight:700;margin:18px 0}
+button{width:100%;border:0;border-radius:14px;padding:15px;margin:7px 0;font-size:17px;cursor:pointer}
+.yes{background:#5b8f72;color:#fff}.no{background:#eee7df;color:#51483f}
+#qr{margin:20px auto;display:flex;justify-content:center}
+.small{font-size:13px;color:#877b70;line-height:1.7}
+.badge{display:inline-block;padding:7px 12px;border-radius:999px;background:#f0e8df;margin:8px}
+a{color:#6c5a4c}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card" id="app"></div></div>
+<script>
+const names={عبدالله:"عبدالله",غصون:"غصون",عبدالغني:"عبدالغني",لجين:"لجين"};
+const p=new URLSearchParams(location.search), key=p.get("name")||"عبدالله";
+const name=names[key]||key;
+const id="DEMO-"+encodeURIComponent(name);
+const used=localStorage.getItem("used-"+id)==="1";
+const status=localStorage.getItem("status-"+id);
+
+function render(){
+ const app=document.getElementById("app");
+ if(status==="no"){app.innerHTML=`<h1>شكرًا لك</h1><div class="name">${name}</div><p>تم تسجيل اعتذارك عن الحضور.</p><span class="badge">اعتذار مسجل</span>`;return}
+ if(status==="yes"){
+   app.innerHTML=`<h1>تم تأكيد حضورك 🤍</h1><div class="name">${name}</div>
+   <p>هذه بطاقة الدخول الخاصة بك.</p><div id="qr"></div>
+   <p class="small">رمز التجربة: ${id}</p>
+   <a href="?scan=1&id=${encodeURIComponent(id)}">فتح صفحة فحص الدخول (للتجربة)</a>`;
+   const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+   s.onload=()=>new QRCode(document.getElementById("qr"),{text:location.origin+location.pathname+"?scan=1&id="+encodeURIComponent(id),width:190,height:190});
+   document.head.appendChild(s); return;
+ }
+ app.innerHTML=`<h1>دعوة خاصة</h1><p>يسرنا دعوتك</p><div class="name">${name}</div>
+ <p>هل تؤكد حضورك؟</p><button class="yes" onclick="localStorage.setItem('status-${id}','yes');render()">تأكيد الحضور</button>
+ <button class="no" onclick="localStorage.setItem('status-${id}','no');render()">اعتذار</button>
+ <p class="small">هذه صفحة تجريبية لقياس الفكرة قبل استخدامها مع جميع الضيوف.</p>`;
+}
+function scan(){
+ const app=document.getElementById("app"), id2=p.get("id");
+ const key2="scanned-"+id2;
+ const already=localStorage.getItem(key2)==="1";
+ app.innerHTML=already?`<h1>⛔ تم استخدام البطاقة مسبقًا</h1><p>لا يسمح باستخدام رمز الدخول مرة أخرى.</p>`:
+ `<h1>✅ دخول مسجل</h1><p>تم تسجيل استخدام البطاقة الآن.</p>`;
+ if(!already)localStorage.setItem(key2,"1");
+}
+if(p.get("scan")==="1")scan(); else render();
+</script>
+</body></html>
